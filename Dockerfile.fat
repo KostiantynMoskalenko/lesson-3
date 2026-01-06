@@ -1,0 +1,23 @@
+# Dockerfile.fat
+FROM python:3.11-slim AS builder
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libjpeg-dev \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python packages
+RUN pip install --no-cache-dir torch torchvision pillow
+
+# Copy application code and the model
+COPY img/example.jpg .
+COPY inference.py .
+COPY model.pt /app/model/
+
+# Default command
+ENTRYPOINT ["python", "inference.py", "example.jpg"]
