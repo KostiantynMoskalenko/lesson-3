@@ -7,6 +7,9 @@ import sys
 model = torch.jit.load("model/model.pt")
 model.eval()
 
+weights = MobileNet_V2_Weights.DEFAULT
+categories = weights.meta["categories"]
+
 preprocess = transforms.Compose([
     transforms.Resize(256),
     transforms.CenterCrop(224),
