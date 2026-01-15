@@ -1,48 +1,52 @@
-#!/usr/bin/env bash
-set -e
+#!/bin/bash
 
-# --- Checking functions ---
-command_exists() { command -v "$1" >/dev/null 2>&1; }
-
-check_python() {
-    if command_exists python3; then
-        PY_VER=$(python3 -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')
-        if (( $(echo "$PY_VER >= 3.9" | bc -l) )); then
-            return 0
-        fi
-    fi
-    return 1
-}
-
-check_package() {
-    python3 -c "import $1" >/dev/null 2>&1
-}
-
-# --- Docker ---
-if ! command_exists docker; then
-    sudo apt-get update
-    sudo apt-get install -y docker.io
+# -------- Dockerinstallation --------
+if ! command -v docker >/dev/null; then
+    echo "Installing Docker..."
+    sudo apt update
+    sudo apt install -y docker.io
+else
+    echo "Docker already installed"
 fi
 
-# --- Docker Compose ---
-if ! command_exists docker-compose; then
-    sudo apt-get install -y docker-compose
+# -------- Docker Compose installation --------
+if ! command -v docker-compose >/dev/null; then
+    echo "Installing Docker Compose..."
+    sudo apt install -y docker-compose
+else
+    echo "Docker Compose already installed"
 fi
 
-# --- Python ---
-if ! check_python; then
-    sudo apt-get install -y python3.11 python3.11-venv python3.11-dev
+# -------- Python installation --------
+if ! command -v python3 >/dev/null; then
+    echo "Installing Python3..."
+    sudo apt install -y python3
+else
+    echo "Python3 already installed"
 fi
 
-# --- pip ---
-if ! command_exists pip3; then
-    sudo apt-get install -y python3-pip
+# -------- pip installation --------
+if ! command -v pip3 >/dev/null; then
+    echo "Installing pip3..."
+    sudo apt install -y python3-pip
+else
+    echo "pip3 already installed"
 fi
 
-# --- Python packages ---
-PACKAGES=("django" "torch" "torchvision" "Pillow")
-for pkg in "${PACKAGES[@]}"; do
-    if ! check_package $pkg; then
-        pip3 install --upgrade $pkg
-    fi
-done
+# -------- Django instalation --------
+if ! python3 -m pip show django >/dev/null 2>&1; then
+    echo "Installing Django..."
+    pip3 install Django --user
+else
+    echo "Django already installed"
+fi
+
+# -------- Torch installation --------
+if ! python3 -m pip show torch >/dev/null 2>&1; then
+    echo "Installing torch + torchvision + pillow..."
+    pip3 install torch torchvision pillow --user
+else
+    echo "torch/torchvision/pillow already installed"
+fi
+
+echo "All tools installed!"

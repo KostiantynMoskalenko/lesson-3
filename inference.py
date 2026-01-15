@@ -1,5 +1,6 @@
 import torch
 from torchvision import transforms
+from torchvision.models import MobileNet_V2_Weights
 from PIL import Image
 import sys
 
@@ -14,11 +15,17 @@ preprocess = transforms.Compose([
 
 def predict(image_path):
     image = Image.open(image_path).convert("RGB")
-    input_tensor = preprocess(image).unsqueeze(0)
+    x = preprocess(image).unsqueeze(0)
+
     with torch.no_grad():
-        output = model(input_tensor)
-        class_id = output.argmax(dim=1).item()
-        print(f"Predicted class ID: {class_id}")
+        logits = model(x)
+        probs = torch.softmax(logits, dim=1)[0]
+
+    top_probs, top_idxs = probs.topk(3)
+
+    print("Top-3 predictions:")
+    for p, idx in zip(top_probs, top_idxs):
+        print(f"{categories[idx]} — {p.item():.4f}")
 
 if __name__ == "__main__":
     predict(sys.argv[1])
