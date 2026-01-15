@@ -4,7 +4,7 @@
 
 \## Fat Image
 
-* Size: 2.73 GB
+* Size: 2.75 GB
 * Number of layers: 20
 * Extra tools: All Python build dependencies, apt packages, and cache remain
 
@@ -12,8 +12,8 @@
 
 \## Slim Image
 
-* Size: 1.04 GB
-* Number of layers: 15
+* Size: 1.22 GB
+* Number of layers: 16
 * Extra tools: Only runtime dependencies; build tools excluded
 
 
